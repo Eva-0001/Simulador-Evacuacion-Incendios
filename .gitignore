@@ -54,3 +54,8 @@ ExportedObj/
 .Trashes
 ehthumbs.db
 Thumbs.db
+Backups/
+Respaldos/
+Assets/Scenes/EscenaPrincipal_Respaldo*
+Assets/Documentacion/Respaldo_Scripts*
+/Assets/Scenes/Pruebas/FICCT_Fase1_60m_Test.unity
