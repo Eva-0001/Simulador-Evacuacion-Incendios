@@ -59,3 +59,12 @@ Respaldos/
 Assets/Scenes/EscenaPrincipal_Respaldo*
 Assets/Documentacion/Respaldo_Scripts*
 /Assets/Scenes/Pruebas/FICCT_Fase1_60m_Test.unity
+# Unity Profiler
+/ProfilerCaptures/
+
+# Documentacion temporal y respaldos
+/Documentacion/Respaldos_20261211/
+
+# Informes temporales de auditoria y validacion en la raiz
+/Auditoria_NavMesh_*.txt
+/Validacion_NavMesh_*.txt
