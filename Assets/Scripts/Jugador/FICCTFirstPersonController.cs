@@ -1,4 +1,5 @@
 
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -29,21 +30,32 @@ private Vector2 mouseSmoothVelocity;
     [SerializeField] private float stepOffset = 0.20f;
     [SerializeField] private float slopeLimit = 45f;
 
+    [Header("Agachamiento")]
+    [SerializeField] private KeyCode crouchKey = KeyCode.LeftControl;
+    [SerializeField] private float standingHeight = 1.8f;
+    [SerializeField] private float crouchHeight = 1.0f;
+    [SerializeField] private float crouchCameraY = 0.85f;
+    [SerializeField] private float crouchSpeed = 1.8f;
+    [SerializeField] private float crouchTransitionSpeed = 10f;
+
+    public bool IsCrouching { get; private set; }
+    public bool ControlsEnabled { get; private set; } = true;
+
     private CharacterController controller;
     private float verticalVelocity;
     private float cameraPitch;
+    private float standingCameraY;
     private bool cursorLocked;
-    private float nextCollisionLogTime;
-    private string lastCollisionName;
+    private readonly HashSet<EntityId> loggedCollisionIds = new HashSet<EntityId>();
 
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
 
         // Dimensiones del cuerpo del jugador
-        controller.height = 1.8f;
+        controller.height = standingHeight;
         controller.radius = 0.25f;
-        controller.center = new Vector3(0f, 0.9f, 0f);
+        controller.center = new Vector3(0f, standingHeight * 0.5f, 0f);
 
         // Configuración para superar pequeños escalones
         controller.stepOffset = stepOffset;
@@ -56,6 +68,8 @@ private Vector2 mouseSmoothVelocity;
 
         if (playerCamera == null)
             Debug.LogError("[FICCT] Falta asignar la cámara del jugador.");
+        else
+            standingCameraY = playerCamera.transform.localPosition.y;
     }
 
     private void Start()
@@ -65,9 +79,47 @@ private Vector2 mouseSmoothVelocity;
 
     private void Update()
     {
+        if (!ControlsEnabled) return;
+
         HandleCursor();
         HandleMouseLook();
+        HandleCrouch();
         HandleMovement();
+    }
+
+    public void SetControlsEnabled(bool enabled)
+    {
+        ControlsEnabled = enabled;
+        if (!enabled)
+        {
+            currentMouseDelta = Vector2.zero;
+            mouseSmoothVelocity = Vector2.zero;
+            LockCursor(false);
+        }
+        else
+        {
+            LockCursor(true);
+        }
+    }
+
+    public void ResetControllerState()
+    {
+        verticalVelocity = -2f;
+        IsCrouching = false;
+        if (controller != null)
+        {
+            controller.height = standingHeight;
+            controller.center = new Vector3(0f, standingHeight * 0.5f, 0f);
+        }
+        if (playerCamera != null)
+        {
+            cameraPitch = 0f;
+            Vector3 camPos = playerCamera.transform.localPosition;
+            camPos.y = standingCameraY;
+            playerCamera.transform.localPosition = camPos;
+            playerCamera.transform.localRotation = Quaternion.identity;
+        }
+        SetControlsEnabled(true);
     }
 
     // Capturar o liberar el mouse
@@ -131,6 +183,56 @@ private void HandleMouseLook()
         Quaternion.Euler(cameraPitch, 0f, 0f);
 }
 
+    // Agachamiento con Ctrl izquierdo y comprobación de espacio libre superior
+    private void HandleCrouch()
+    {
+        bool wantsCrouch = Input.GetKey(crouchKey);
+        if (wantsCrouch)
+            IsCrouching = true;
+        else if (IsCrouching && CanStandUp())
+            IsCrouching = false;
+
+        float targetHeight = IsCrouching ? crouchHeight : standingHeight;
+        if (!Mathf.Approximately(controller.height, targetHeight))
+        {
+            controller.height = Mathf.Lerp(controller.height, targetHeight, crouchTransitionSpeed * Time.deltaTime);
+            if (Mathf.Abs(controller.height - targetHeight) < 0.005f)
+                controller.height = targetHeight;
+
+            controller.center = new Vector3(0f, controller.height * 0.5f, 0f);
+        }
+
+        if (playerCamera != null)
+        {
+            float targetCamY = IsCrouching ? crouchCameraY : standingCameraY;
+            Vector3 camPos = playerCamera.transform.localPosition;
+            if (!Mathf.Approximately(camPos.y, targetCamY))
+            {
+                camPos.y = Mathf.Lerp(camPos.y, targetCamY, crouchTransitionSpeed * Time.deltaTime);
+                if (Mathf.Abs(camPos.y - targetCamY) < 0.005f)
+                    camPos.y = targetCamY;
+                playerCamera.transform.localPosition = camPos;
+            }
+        }
+    }
+
+    private bool CanStandUp()
+    {
+        float radius = controller.radius * 0.95f;
+        Vector3 bottom = transform.position + Vector3.up * (crouchHeight - radius);
+        Vector3 top = transform.position + Vector3.up * (standingHeight - radius);
+        if (top.y <= bottom.y) return true;
+
+        Collider[] hits = Physics.OverlapCapsule(bottom, top, radius, ~0, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < hits.Length; i++)
+        {
+            if (hits[i] == controller || hits[i].transform.IsChildOf(transform))
+                continue;
+            return false;
+        }
+        return true;
+    }
+
     // Movimiento y gravedad
     private void HandleMovement()
     {
@@ -143,9 +245,9 @@ private void HandleMouseLook()
 
         direction = Vector3.ClampMagnitude(direction, 1f);
 
-        float speed = Input.GetKey(KeyCode.LeftShift)
-            ? runSpeed
-            : walkSpeed;
+        float speed = IsCrouching
+            ? crouchSpeed
+            : (Input.GetKey(KeyCode.LeftShift) ? runSpeed : walkSpeed);
 
         Vector3 movement = direction * speed;
 
@@ -175,13 +277,9 @@ private void OnControllerColliderHit(ControllerColliderHit hit)
     if (hit.collider == null)
         return;
 
-    // Evitar repetir constantemente el mismo mensaje.
-    if (hit.collider.name == lastCollisionName &&
-        Time.time < nextCollisionLogTime)
+    // Conservar un registro útil por obstáculo sin llenar la consola cada frame.
+    if (!loggedCollisionIds.Add(hit.collider.GetEntityId()))
         return;
-
-    lastCollisionName = hit.collider.name;
-    nextCollisionLogTime = Time.time + 0.35f;
 
     Debug.Log(
         "[FICCT-BLOQUEO] Objeto: " + hit.collider.name +
