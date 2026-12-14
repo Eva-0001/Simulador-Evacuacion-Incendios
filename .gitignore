@@ -68,3 +68,30 @@ Assets/Documentacion/Respaldo_Scripts*
 # Informes temporales de auditoria y validacion en la raiz
 /Auditoria_NavMesh_*.txt
 /Validacion_NavMesh_*.txt
+/*_AUDITORIA_*.txt
+/*_VALIDACION_*.txt
+# Documentacion (no se sube)
+Documentacion/
+Documentacion.meta
+# Builds comprimidos y logs
+*.zip
+*.rar
+*.7z
+*.log
+
+# Carpeta de build creada por error dentro de Assets (y su .meta)
+/Assets/[Bb]uilds*
+# Escenas duplicadas, de practica y scripts de prueba (no van a la entrega)
+/Assets/EscenaPrincipal_FICCT.unity
+/Assets/EscenaPrincipal_FICCT.unity.meta
+/Assets/Escenas/EscenaPrincipal_FICCT.unity
+/Assets/Escenas/EscenaPrincipal_FICCT.unity.meta
+/Assets/EscenaPractica_NPC.unity
+/Assets/EscenaPractica_NPC.unity.meta
+/Assets/Scenes/Pruebas/EscenaPrincipal_FICCT_Mac.unity
+/Assets/Scenes/Pruebas/EscenaPrincipal_FICCT_Mac.unity.meta
+/Assets/Scripts/Jugador/TestInteractable.cs
+/Assets/Scripts/Jugador/TestInteractable.cs.meta
+
+# Escena de prueba de 133 MB (supera el limite de GitHub)
+/Assets/Scenes/Pruebas/FICCT_Fase1_60m_Test.unity.meta
