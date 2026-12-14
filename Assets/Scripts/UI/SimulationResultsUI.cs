@@ -249,7 +249,6 @@ public class SimulationResultsUI : MonoBehaviour
         var manager = ResolveManager();
         bool hasManager = manager != null;
 
-        int evacuated = hasManager ? manager.EvacuatedPeopleCount : 0;
         int totalEvac = hasManager ? manager.TotalEvacuees : 0;
         int pending = hasManager ? manager.PendingEvacueesCount : 0;
         bool hasNPCData = !hasManager && npcSpawner != null && npcSpawner.SpawnedNPCs != null && npcSpawner.SpawnedNPCs.Count > 0;
@@ -284,9 +283,22 @@ public class SimulationResultsUI : MonoBehaviour
         }
 
         if (evacuatedText != null)
-            evacuatedText.text = hasManager
-                ? (totalEvac > 0 ? string.Format("Personas evacuadas: {0} / {1}", evacuated, totalEvac) : "Personas evacuadas: " + evacuated)
-                : "Personas evacuadas: --";
+        {
+            if (hasManager && totalEvac > 0)
+            {
+                evacuatedText.text = string.Format("Personas evacuadas: {0} / {1} ({2} por su cuenta + {3} rescatadas)",
+                    manager.TotalEvacuatedIncludingRescued, totalEvac,
+                    manager.EvacuatedPeopleCount, manager.SavedPeopleCount);
+            }
+            else if (hasManager)
+            {
+                evacuatedText.text = "Personas evacuadas: " + manager.TotalEvacuatedIncludingRescued;
+            }
+            else
+            {
+                evacuatedText.text = "Personas evacuadas: --";
+            }
+        }
         if (pendingText != null) pendingText.text = hasManager ? "Personas pendientes: " + pending : "Personas pendientes: --";
     }
 

@@ -32,6 +32,8 @@ public class SimulationManager : MonoBehaviour
     public int EvacuatedPeopleCount { get; private set; }
     public int TotalEvacuees => totalEvacuees;
     public int PendingEvacueesCount => Mathf.Max(0, totalEvacuees - EvacuatedPeopleCount - SavedPeopleCount);
+    public int TotalEvacuatedIncludingRescued =>
+        Mathf.Clamp(EvacuatedPeopleCount + SavedPeopleCount, 0, Mathf.Max(0, totalEvacuees));
     public int SavedPeopleCount { get; private set; }
     public int TotalPeopleToSave => totalPeopleToSave;
     public int CompletedMissionsCount { get; private set; }

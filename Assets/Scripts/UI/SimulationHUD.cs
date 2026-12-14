@@ -656,10 +656,24 @@ public class SimulationHUD : MonoBehaviour
         if (hasManager)
             following = manager.FollowingPeopleCount;
 
+        int accounted = hasManager
+            ? manager.TotalEvacuatedIncludingRescued
+            : evacuated;
+
         if (evacuatedText != null)
-            evacuatedText.text = totalEvac > 0
-                ? string.Format("Evacuados: {0} / {1}", evacuated, totalEvac)
-                : "Evacuados: " + evacuated;
+        {
+            if (totalEvac > 0)
+            {
+                evacuatedText.text = hasManager
+                    ? string.Format("Evacuados: {0} / {1} ({2} por su cuenta + {3} rescatadas)",
+                        accounted, totalEvac, evacuated, saved)
+                    : string.Format("Evacuados: {0} / {1}", accounted, totalEvac);
+            }
+            else
+            {
+                evacuatedText.text = "Evacuados: " + accounted;
+            }
+        }
 
         if (pendingText != null)
         {
