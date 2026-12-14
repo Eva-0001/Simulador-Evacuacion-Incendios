@@ -2,6 +2,8 @@
 
 Simulador 3D en primera persona ambientado en un edificio académico de cinco niveles (Planta Baja y cuatro pisos). El jugador afronta una emergencia por incendio: activa la alarma, se desplaza por el edificio, puede orientar y rescatar personas, y evacúa hasta el punto de encuentro mientras gestiona humo, fuego y rutas bloqueadas.
 
+🎥 **Video de demostración (3:08):** [Ver video en Google Drive](https://drive.google.com/drive/folders/1h0DKWxCViE_UduTRGaqS75MwDowtmHGt?usp=sharing)
+
 El proyecto se desarrolla en el contexto académico de la FICCT. Su objetivo es representar situaciones de evacuación y permitir observar cómo interactúan navegación de NPC, rutas de salida, sistemas de emergencia y acciones del jugador. Este README describe la implementación disponible y los resultados de la partida de prueba registrada.
 
 ## Tecnologías y estado del proyecto
@@ -72,6 +74,10 @@ La herramienta `Assets/Editor/FICCTSceneIntegrator.cs` es una utilidad de Editor
 
 ## Ejecutable (build)
 
+**Enlace del build:** [Descargar build (.zip) en Google Drive](https://drive.google.com/drive/folders/1h0DKWxCViE_UduTRGaqS75MwDowtmHGt?usp=sharing)
+
+> La carpeta de Drive contiene el video de la partida completa y el build ejecutable (.zip). Si Drive avisa que no puede analizar el archivo por su tamaño, pulsa 'Descargar de todos modos'.
+
 El ejecutable de Windows está incluido en el repositorio dentro de `Builds/` y se versiona con Git LFS. El build probado es el generado después de las correcciones de las partes A, B y C.
 
 Antes de clonar, instala Git LFS y ejecuta:
@@ -95,7 +101,7 @@ Si el repositorio ya estaba clonado, ejecuta `git lfs pull` para descargar los b
 
 Grabación del recorrido y de las mecánicas principales (alarma, NPC, rescate, incendios, extintor, punto de encuentro y pantalla de resultados).
 
-**Enlace del video:** (se agregará al finalizar la grabación)
+**Enlace del video (3:08):** [Ver video en Google Drive](https://drive.google.com/drive/folders/1h0DKWxCViE_UduTRGaqS75MwDowtmHGt?usp=sharing)
 
 ## Controles del jugador
 
