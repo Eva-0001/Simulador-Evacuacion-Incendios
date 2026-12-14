@@ -8,8 +8,8 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Herramienta de Editor para asignar TODAS las senales de salida de la escena
-/// activa al unico EmergencySignController y garantizar que usen SenalSalida.mat.
-/// No guarda la escena: solo la marca como modificada para que el usuario la guarde.
+/// activa al unico EmergencySignController, garantizar que usen SenalSalida.mat
+/// y guardar la escena en disco para que persistan en el Build.
 /// </summary>
 public static class AsignarSenalesEmergencia
 {
@@ -27,6 +27,11 @@ public static class AsignarSenalesEmergencia
 
     EmergencySignController[] controllers = Object.FindObjectsByType<EmergencySignController>(
         FindObjectsInactive.Include, FindObjectsSortMode.None);
+        if (controllers == null || controllers.Length == 0)
+        {
+            Debug.LogError("[FICCT-Senales] No se encontro ningun EmergencySignController en la escena activa. No se realizaron cambios.");
+            return;
+        }
 
         Material signMaterial = AssetDatabase.LoadAssetAtPath<Material>(SignMaterialPath);
         if (signMaterial == null)
@@ -95,6 +100,7 @@ public static class AsignarSenalesEmergencia
             return;
         }
 
+        Undo.RecordObject(controller, "Asignar senales de emergencia");
         signRenderersProperty.arraySize = renderers.Count;
         for (int i = 0; i < renderers.Count; i++)
             signRenderersProperty.GetArrayElementAtIndex(i).objectReferenceValue = renderers[i];
@@ -103,6 +109,8 @@ public static class AsignarSenalesEmergencia
         EditorUtility.SetDirty(controller);
 
         EditorSceneManager.MarkSceneDirty(activeScene);
+        bool saved = EditorSceneManager.SaveScene(activeScene);
+        AssetDatabase.SaveAssets();
 
         SerializedProperty blockedSignNameProperty = serializedController.FindProperty("blockedSignName");
         string blockedSignName = blockedSignNameProperty != null
@@ -154,7 +162,9 @@ public static class AsignarSenalesEmergencia
 
         message.AppendLine($"Materiales corregidos: {correctedMaterials} (se conservaron los que ya usaban '{signMaterial.name}').");
         message.AppendLine($"blockedSignName actual: '{(string.IsNullOrEmpty(blockedSignName) ? "<vacio>" : blockedSignName)}'.");
-        message.Append("Guarda la escena con Ctrl+S");
+        message.Append(saved
+            ? $"Escena guardada en '{activeScene.path}'."
+            : "ADVERTENCIA: No se pudo guardar la escena automaticamente; pulsa Ctrl+S.");
 
         Debug.Log(message.ToString(), controller);
     }

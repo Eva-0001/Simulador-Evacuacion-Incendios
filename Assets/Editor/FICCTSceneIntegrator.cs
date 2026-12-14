@@ -147,6 +147,13 @@ public static class FICCTSceneIntegrator
     [MenuItem("FICCT/Integracion/2. Configurar Build Settings y Generar Build Windows")]
     public static void ConfigureBuildSettingsAndBuild()
     {
+        Scene active = SceneManager.GetActiveScene();
+        if (active.IsValid() && active.isDirty)
+        {
+            EditorSceneManager.SaveScene(active);
+            AssetDatabase.SaveAssets();
+        }
+
         ConfigureBuildSettings();
         string outDir = Path.Combine(Directory.GetCurrentDirectory(), "Builds");
         Directory.CreateDirectory(outDir);
