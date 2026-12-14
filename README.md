@@ -14,7 +14,7 @@ El proyecto se desarrolla en el contexto académico de la FICCT. Su objetivo es 
 - **Recursos visuales:** Shader Graph para señalización (`Assets/Shaders/SG_SenalSalida.shadergraph`) y recursos de partículas bajo `Assets/UnityTechnologies/ParticlePack/`.
 - **Pruebas automatizadas:** Unity Test Framework `1.6.0` está instalado; no se localizaron suites propias del simulador.
 
-**Estado de validación:** **PROYECTO NO VALIDADO — REQUIERE PRUEBAS ADICIONALES.** La compilación estática fue satisfactoria y el proyecto compila, pero no se completó una partida funcional de principio a fin. Los puntos concretos que siguen sin verificarse están listados en [Limitaciones y validación pendiente](#limitaciones-y-validación-pendiente).
+**Estado de validación:** **PROYECTO NO VALIDADO — REQUIERE PRUEBAS ADICIONALES.** No se registró una partida completa con el build final; por eso ningún requisito se marca como PROBADO. La compilación estática fue satisfactoria y el proyecto compila, pero los puntos funcionales siguen sin verificarse en ejecución. El detalle está en [Limitaciones y validación pendiente](#limitaciones-y-validación-pendiente).
 
 ## Características implementadas
 
@@ -27,7 +27,6 @@ El proyecto se desarrolla en el contexto académico de la FICCT. Su objetivo es 
 - Recogida y uso de extintores. El código impide extinguir fuegos grandes.
 - Bloqueador dinámico con `NavMeshObstacle` y `carving`, que notifica a los NPC y a las señales de salida.
 - HUD con tiempo, estado, contadores, salud, extintor e interacción; mensajes temporales y panel de resultados/reinicio.
-- Detalle de ambientación: 14 computadoras Mac en el Aula 11 (`Mac_Computer.prefab`), presentes en el proyecto pero **aún no consolidadas en la escena oficial** (ver *Limitaciones*).
 
 Estas características se contrastaron con scripts y con la escena del proyecto. **No se consideran funcionalmente validadas en una partida completa.**
 
@@ -61,7 +60,7 @@ git clone https://github.com/Eva-0001/Simulador-Evacuacion-Incendios.git
 3. Abre `Assets/Scenes/EscenaPrincipal_FICCT.unity`. Es la escena habilitada en Build Settings (`ProjectSettings/EditorBuildSettings.asset`).
 4. Pulsa **Play** para iniciar la escena.
 
-La herramienta `Assets/Editor/FICCTSceneIntegrator.cs` es una utilidad de Editor y puede sobrescribir contenido de escena. **No es un paso necesario para abrir o ejecutar la escena existente**; no la ejecutes como parte de la instalación rutinaria. Lo mismo aplica a `Assets/Editor/FICCTNavMeshBakeAndValidate.cs`, `Assets/Editor/ColocarEscombros.cs` y `Assets/Editor/FICCTAula11MacBuilder.cs`.
+La herramienta `Assets/Editor/FICCTSceneIntegrator.cs` es una utilidad de Editor y puede sobrescribir contenido de escena. **No es un paso necesario para abrir o ejecutar la escena existente**; no la ejecutes como parte de la instalación rutinaria. Lo mismo aplica a `Assets/Editor/FICCTNavMeshBakeAndValidate.cs` y `Assets/Editor/ColocarEscombros.cs`.
 
 ### Generar un Build de Windows
 
@@ -84,7 +83,7 @@ El ejecutable de Windows **no está incluido en el repositorio** porque la carpe
 | Fecha del build local verificado | 2026-12-13 |
 | **Descarga** | **ENLACE_DE_DESCARGA_AQUI** |
 
-> Nota de honestidad: el build del 2026-12-13 se generó desde la escena oficial de esa fecha, que **no incluye** las computadoras Mac del Aula 11. Si se regenera el build después de consolidar esa escena, hay que reemplazar este enlace.
+> Nota de honestidad: el build del 2026-12-13 se generó desde la escena oficial de esa fecha. Si se regenera el build, hay que reemplazar este enlace.
 
 ## Video de demostración
 
@@ -127,7 +126,7 @@ La alarma es necesaria para iniciar el estado de emergencia. **El éxito ya no d
 
 ## Trazabilidad de requisitos académicos
 
-**IMPLEMENTADO, NO PROBADO** indica que la lógica existe en el código y en la escena, sin una prueba funcional suficiente en Play Mode. **PARCIAL** indica una limitación identificada. **PENDIENTE** indica que no se pudo verificar. La compilación no cuenta como prueba funcional.
+**PROBADO** indica que la funcionalidad se verificó en una partida. **IMPLEMENTADO, NO PROBADO** indica que la lógica existe en el código y en la escena, sin una prueba funcional suficiente en Play Mode. **PARCIAL** indica una limitación identificada. La compilación no cuenta como prueba funcional.
 
 | Requisito académico | Dónde está implementado (ruta verificada) | Estado |
 |---|---|---|
@@ -149,10 +148,10 @@ La alarma es necesaria para iniciar el estado de emergencia. **El éxito ya no d
 | 16. Daño por humo y postura | `Assets/Scripts/Incendios/SmokeZone.cs` (12 HP/s de pie, 4 HP/s agachado); `Assets/Scripts/Jugador/PlayerHealth.cs` | IMPLEMENTADO, NO PROBADO |
 | 17. Bloqueo dinámico de rutas | `Assets/Scripts/NPC/DynamicRouteBlocker.cs` (`NavMeshObstacle` + carving) | IMPLEMENTADO, NO PROBADO |
 | 18. Recálculo de rutas de NPC | `Assets/Scripts/NPC/DynamicRouteBlocker.cs` (eventos); `Assets/Scripts/NPC/EvacuationNPC.cs` | IMPLEMENTADO, NO PROBADO |
-| 19. Señalización de emergencia | `Assets/Scripts/Emergencias/EmergencySignController.cs` (controla **todas** las señales vía `signRenderers`, estados `Normal`/`Emergency`/`Blocked`); `Assets/Shaders/SG_SenalSalida.shadergraph`; `Assets/Materiales/FICCT/SenalSalida.mat` | IMPLEMENTADO, NO PROBADO |
+| 19. Señalización de emergencia | `Assets/Scripts/Emergencias/EmergencySignController.cs` (controla las **7** señales de salida vía `signRenderers`; estados `Normal`/`Emergency`/`Blocked`); `Assets/Editor/AsignarSenalesEmergencia.cs` (asigna las 7 señales al controlador); `Assets/Shaders/SG_SenalSalida.shadergraph`; `Assets/Materiales/FICCT/SenalSalida.mat` | IMPLEMENTADO, NO PROBADO |
 | 20. Iluminación normal y de emergencia | `Assets/Scripts/Emergencias/EmergencyLightingController.cs` (`normalLightsRoot` / `emergencyLightsRoot`) | IMPLEMENTADO, NO PROBADO |
 | 21. Reinicio de la simulación | `Assets/Scripts/UI/SimulationResultsUI.cs`; `Assets/Scripts/Core/SimulationManager.cs` (`OnSimulationReset`) | IMPLEMENTADO, NO PROBADO |
-| Extra: computadoras interactivas del Aula 11 | `Assets/Scripts/Edificio/MacComputerInteractable.cs`; `Assets/Prefabricados/Entorno/Mac_Computer.prefab` | IMPLEMENTADO, NO INTEGRADO EN LA ESCENA OFICIAL |
+| Extra: computadoras interactivas del Aula 11 | `Assets/Scripts/Edificio/MacComputerInteractable.cs`; `Assets/Prefabricados/Entorno/Mac_Computer.prefab`; `Assets/Editor/FICCTAula11MacBuilder.cs` (implementado; no integrado en la escena oficial) | PARCIAL |
 
 ## Arquitectura y organización
 
@@ -210,8 +209,8 @@ El estado oficial continúa siendo **PROYECTO NO VALIDADO — REQUIERE PRUEBAS A
 - No se completó una partida funcional de principio a fin en Play Mode.
 - No se verificaron de forma sostenida: desplazamiento, carrera, agacharse, interacción con alarma, rescate de 3/3, llegada al punto de encuentro, extinción de fuegos, propagación, daño real por humo, bloqueo/recálculo de rutas, éxito, fracaso ni reinicio integral.
 - `MeetingPointTrigger` exige `IsRescueMissionCompleted`, pero **no se comprobó en ejecución** que los tres rescates se registren correctamente y desbloqueen el final.
-- `EmergencySignController` controla el conjunto de renderers de señal, pero **no se verificó visualmente** que todos los carteles de la escena estén asignados en ese arreglo.
-- Las 14 computadoras Mac del Aula 11 (`Assets/Prefabricados/Entorno/Mac_Computer.prefab`) existen en el proyecto, pero **no están integradas en `Assets/Scenes/EscenaPrincipal_FICCT.unity`**; el build del 2026-12-13 tampoco las incluye.
+- Las 7 señales están asignadas mediante `signRenderers` con `Assets/Editor/AsignarSenalesEmergencia.cs`, pero su cambio visual no se comprobó en una partida completa.
+- Las 14 computadoras Mac del Aula 11 (`Assets/Prefabricados/Entorno/Mac_Computer.prefab`) son un detalle de ambientación extra: no están integradas en `Assets/Scenes/EscenaPrincipal_FICCT.unity` y no son requeridas por el enunciado.
 - El build de Windows no se probó en un equipo de destino distinto al de desarrollo; los requisitos mínimos de hardware no están medidos.
 - No se localizaron excepciones activas en la última compilación, pero tampoco existe una suite automatizada propia que lo certifique.
 - Los enlaces de descarga del build y del video son marcadores pendientes de reemplazo (`ENLACE_DE_DESCARGA_AQUI`, `ENLACE_DEL_VIDEO_AQUI`).
