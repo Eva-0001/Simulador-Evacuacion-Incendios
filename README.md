@@ -91,7 +91,7 @@ Si el repositorio ya estaba clonado, ejecuta `git lfs pull` para descargar los b
 | Dato                      | Valor                                                                |
 | ------------------------- | -------------------------------------------------------------------- |
 | Carpeta en el repositorio | `Builds/`                                                            |
-| Ejecutable                | `Builds/Simulador de Evacuación e Incendios FICCT.exe`               |
+| Ejecutable                | `Builds/EscenaPrincipal_FICCT.exe`               |
 | Plataforma                | Windows x86-64                                                       |
 | Generado con              | Unity `6000.4.9f1`                                                   |
 | Build probado             | Windows, generado después de las correcciones de las partes A, B y C |
@@ -256,6 +256,6 @@ Simulador-Evacuacion-Incendios/
 
 El proyecto es un trabajo académico de la FICCT.
 
-Integrantes: [completar]
+Integrantes: Eva Maribel Huarachi Layme
 
 Los recursos de partículas provienen de `Assets/UnityTechnologies/ParticlePack/`. No se encontró un archivo de licencia dentro de `Assets/UnityTechnologies` en este repositorio, por lo que no se añaden créditos adicionales.
