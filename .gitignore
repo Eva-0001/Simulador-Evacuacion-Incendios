@@ -3,7 +3,6 @@
 /[Tt]emp/
 /[Oo]bj/
 /[Bb]uild/
-/[Bb]uilds/
 /[Ll]ogs/
 /[Uu]ser[Ss]ettings/
 /[Mm]emory[Cc]aptures/
@@ -95,3 +94,4 @@ Documentacion.meta
 
 # Escena de prueba de 133 MB (supera el limite de GitHub)
 /Assets/Scenes/Pruebas/FICCT_Fase1_60m_Test.unity.meta
+*DoNotShip*/
