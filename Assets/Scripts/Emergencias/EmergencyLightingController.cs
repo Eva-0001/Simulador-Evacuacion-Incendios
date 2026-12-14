@@ -16,6 +16,14 @@ public class EmergencyLightingController : MonoBehaviour
     [SerializeField] private Light[] extraNormalLights;
     [SerializeField] private Light[] extraEmergencyLights;
 
+    // Ajustes de las luces durante la emergencia.
+    private const float EmergencyIntensity = 4f;
+    private const float EmergencyRange = 1.8f;
+    private const float SunDimming = 0.35f;
+
+    private Light sun;
+    private float sunIntensity;
+
     private readonly List<Light> normalLights = new List<Light>();
     private readonly List<Light> emergencyLights = new List<Light>();
     private readonly List<bool> initialNormalStates = new List<bool>();
@@ -58,12 +66,14 @@ public class EmergencyLightingController : MonoBehaviour
         isEmergencyLightingActive = emergencyActive;
         SetLightsEnabled(normalLights, !emergencyActive);
         SetLightsEnabled(emergencyLights, emergencyActive);
+        if (sun != null) sun.intensity = emergencyActive ? sunIntensity * SunDimming : sunIntensity;
     }
 
     public void RestoreInitialLighting()
     {
         CacheLights();
         isEmergencyLightingActive = false;
+        if (sun != null) sun.intensity = sunIntensity;
 
         for (int i = 0; i < normalLights.Count; i++)
             if (normalLights[i] != null) normalLights[i].enabled = initialNormalStates[i];
@@ -89,6 +99,21 @@ public class EmergencyLightingController : MonoBehaviour
 
         CollectLights(normalLightsRoot, extraNormalLights, normalLights, initialNormalStates);
         CollectLights(emergencyLightsRoot, extraEmergencyLights, emergencyLights, initialEmergencyStates);
+
+        foreach (var l in emergencyLights)
+        {
+            l.color = Color.red;
+            l.intensity *= EmergencyIntensity;
+            l.range *= EmergencyRange;
+        }
+
+        foreach (var l in FindObjectsByType<Light>())
+        {
+            if (l.type != LightType.Directional) continue;
+            sun = l;
+            sunIntensity = l.intensity;
+            break;
+        }
     }
 
     private static void CollectLights(Transform root, Light[] extras, List<Light> target, List<bool> initialStates)

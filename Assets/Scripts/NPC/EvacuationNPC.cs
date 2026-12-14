@@ -163,7 +163,8 @@ public class EvacuationNPC : MonoBehaviour, IInteractable
     {
         if (!CanInteract || interactor == null) return;
 
-        if (CurrentState == NPCState.Trapped)
+        // Atrapados y desorientados siguen al jugador.
+        if (CurrentState == NPCState.Trapped || CurrentState == NPCState.Disoriented)
         {
             followTarget = interactor.transform;
             CurrentState = NPCState.Following;
@@ -174,10 +175,6 @@ public class EvacuationNPC : MonoBehaviour, IInteractable
                 agent.isStopped = false;
             }
             nextUpdateTimer = 0f;
-        }
-        else if (CurrentState == NPCState.Disoriented)
-        {
-            StartEvacuation();
         }
     }
 
@@ -299,7 +296,8 @@ public class EvacuationNPC : MonoBehaviour, IInteractable
         if (meetingPoint != null)
         {
             float distToMeeting = Vector3.Distance(transform.position, meetingPoint.position);
-            if (distToMeeting <= meetingArrivalRadius)
+            // Margen extra: quien sigue al jugador va un poco por detras.
+            if (distToMeeting <= meetingArrivalRadius + 2.5f)
             {
                 RegisterRescued();
                 return;

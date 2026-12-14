@@ -26,6 +26,13 @@ public class FireZone : MonoBehaviour
     [SerializeField] private Light[] fireLights;
     [SerializeField] private Collider fireCollider;
 
+    [Header("Crecimiento")]
+    [SerializeField] private float maxGrowth = 1.8f;
+    [SerializeField] private float secondsToMaxGrowth = 30f;
+
+    private Vector3[] baseScales;
+    private float burnTime;
+
     public FireSize Size => fireSize;
     public float PropagationRadius => propagationRadius;
     public float PropagationDelay => propagationDelay;
@@ -68,7 +75,38 @@ public class FireZone : MonoBehaviour
     {
         initialIntensity = Mathf.Max(1f, initialIntensity);
         if (fireCollider == null) fireCollider = GetComponent<Collider>();
+        CacheScales();
         ResetZone();
+    }
+
+    private void Update()
+    {
+        if (!IsActive) return;
+        burnTime += Time.deltaTime;
+        ApplyGrowth(Mathf.Lerp(1f, maxGrowth, burnTime / Mathf.Max(1f, secondsToMaxGrowth)));
+    }
+
+    private void CacheScales()
+    {
+        int count = fireParticles != null ? fireParticles.Length : 0;
+        baseScales = new Vector3[count];
+        for (int i = 0; i < count; i++)
+        {
+            if (fireParticles[i] == null) continue;
+            baseScales[i] = fireParticles[i].transform.localScale;
+            foreach (var child in fireParticles[i].GetComponentsInChildren<ParticleSystem>(true))
+            {
+                var main = child.main;
+                main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+            }
+        }
+    }
+
+    private void ApplyGrowth(float factor)
+    {
+        if (baseScales == null) return;
+        for (int i = 0; i < baseScales.Length; i++)
+            if (fireParticles[i] != null) fireParticles[i].transform.localScale = baseScales[i] * factor;
     }
 
     private void OnEnable()
@@ -128,6 +166,8 @@ public class FireZone : MonoBehaviour
         IsExtinguished = false;
         HasPropagated = false;
         CurrentIntensity = initialIntensity;
+        burnTime = 0f;
+        ApplyGrowth(1f);
         SetVisualsActive(false);
     }
 

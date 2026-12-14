@@ -19,6 +19,9 @@ public class EmergencySignController : MonoBehaviour
     [SerializeField] private SimulationManager simulationManager;
     [SerializeField] private Renderer[] signRenderers;
 
+    [Tooltip("Solo las senales cuyo nombre contenga este texto se ponen rojas al bloquearse la ruta.")]
+    [SerializeField] private string blockedSignName = "SalidaEmergencia";
+
     [Header("Colores de estado")]
     [SerializeField] private Color normalColor = new Color(0.1f, 0.85f, 0.3f, 1f);
     [SerializeField] private Color emergencyColor = new Color(0.15f, 1.0f, 0.35f, 1f);
@@ -167,9 +170,16 @@ public class EmergencySignController : MonoBehaviour
         {
             Renderer r = validRenderers[i];
             if (r == null) continue;
+            Color color = baseColor;
+            Color glow = emission;
+            if (CurrentSignState == SignState.Blocked && !r.name.Contains(blockedSignName))
+            {
+                color = emergencyColor;
+                glow = emergencyColor * emissionIntensity;
+            }
             r.GetPropertyBlock(propBlock);
-            propBlock.SetColor(BaseColorId, baseColor);
-            propBlock.SetColor(EmissionColorId, emission);
+            propBlock.SetColor(BaseColorId, color);
+            propBlock.SetColor(EmissionColorId, glow);
             r.SetPropertyBlock(propBlock);
         }
     }

@@ -36,7 +36,8 @@ public class MeetingPointTrigger : MonoBehaviour
             simulationManager.OnSimulationReset -= HandleSimulationReset;
     }
 
-    private void OnTriggerEnter(Collider other)
+    // Stay: el simulacro termina cuando el jugador esta aqui y ya llegaron los rescatados.
+    private void OnTriggerStay(Collider other)
     {
         if (hasCompleted || other == null) return;
 
@@ -46,6 +47,8 @@ public class MeetingPointTrigger : MonoBehaviour
         // Solo el jugador completa la simulacion (ignora NPCs)
         var player = other.GetComponentInParent<FICCTFirstPersonController>();
         if (player == null) return;
+
+        if (!manager.IsRescueMissionCompleted) return;
 
         hasCompleted = true;
         manager.CompleteSimulation();

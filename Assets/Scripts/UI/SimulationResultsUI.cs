@@ -240,6 +240,9 @@ public class SimulationResultsUI : MonoBehaviour
                 ? "La evacuación concluyó. Revisa el resultado de la operación."
                 : "El jugador no logró completar la evacuación.";
 
+        if (descriptionText != null)
+            descriptionText.gameObject.SetActive(false);
+
         if (panelAccentImage != null)
             panelAccentImage.color = success ? successColor : failColor;
 
@@ -263,10 +266,7 @@ public class SimulationResultsUI : MonoBehaviour
 
             if (missionsText != null)
                 missionsText.text = string.Format("Misiones completadas: {0} / {1}",
-                    manager.CompletedMissionsCount, manager.TotalMissions) + string.Format(
-                    " | Misión de rescate: {0} / {1} ({2})",
-                    manager.SavedPeopleCount, manager.TotalPeopleToSave,
-                    manager.IsRescueMissionCompleted ? "COMPLETADA" : "PENDIENTE");
+                    manager.CompletedMissionsCount, manager.TotalMissions);
         }
         else
         {

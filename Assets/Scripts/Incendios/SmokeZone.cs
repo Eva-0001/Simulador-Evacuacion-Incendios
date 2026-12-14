@@ -20,6 +20,9 @@ public class SmokeZone : MonoBehaviour
     [SerializeField] private bool onlyActiveDuringEmergency = true;
     [SerializeField] private bool startActive = false;
 
+    // Reduce el dano del humo. 1 = dano original; menor = quita menos vida.
+    private const float DamageScale = 0.35f;
+
     private bool isZoneActive;
     private bool playerInsideTrigger;
 
@@ -108,7 +111,7 @@ public class SmokeZone : MonoBehaviour
 
         bool crouching = playerController != null && playerController.IsCrouching;
         float dps = crouching ? damagePerSecondCrouching : damagePerSecondStanding;
-        float dmg = Mathf.Max(0f, dps * intensity) * Time.deltaTime;
+        float dmg = Mathf.Max(0f, dps * intensity * DamageScale) * Time.deltaTime;
         if (dmg > 0f)
             playerHealth.TakeDamage(dmg);
     }

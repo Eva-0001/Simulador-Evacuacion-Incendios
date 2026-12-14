@@ -71,6 +71,15 @@ public class DynamicRouteBlocker : MonoBehaviour
         obstacle = GetComponent<NavMeshObstacle>();
         obstacle.shape = NavMeshObstacleShape.Box;
         obstacle.size = obstacleSize;
+
+        // Los escombros toman el mismo ancho que el bloqueo.
+        if (visualObstacle != null)
+        {
+            Vector3 scale = visualObstacle.transform.localScale;
+            scale.x = obstacleSize.x;
+            visualObstacle.transform.localScale = scale;
+        }
+
         obstacle.carving = true;
         obstacle.carveOnlyStationary = true;
         IsBlocked = false;

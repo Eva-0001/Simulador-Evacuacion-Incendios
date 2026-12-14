@@ -17,6 +17,7 @@ public class AlarmButton : MonoBehaviour, IInteractable
 
     private bool isActivated;
     private bool hasRegisteredMission;
+    private AudioSource siren;
 
     public bool IsActivated => isActivated;
     public string InteractionPrompt => isActivated ? activatedMessage : promptMessage;
@@ -27,6 +28,38 @@ public class AlarmButton : MonoBehaviour, IInteractable
     private void Awake()
     {
         ResolveManager();
+        CreateSiren();
+    }
+
+    private void Update()
+    {
+        // La sirena se apaga al terminar o reiniciar el simulacro.
+        if (siren != null && siren.isPlaying && !ResolveManager().IsEmergencyActive)
+            siren.Stop();
+    }
+
+    // Genera la sirena por codigo: no necesita archivos de audio.
+    private void CreateSiren()
+    {
+        const int sampleRate = 44100;
+        var samples = new float[sampleRate * 2];
+        double phase = 0;
+        for (int i = 0; i < samples.Length; i++)
+        {
+            double frequency = 900 - 300 * System.Math.Cos(2 * System.Math.PI * i / samples.Length);
+            phase += 2 * System.Math.PI * frequency / sampleRate;
+            samples[i] = (float)System.Math.Sin(phase);
+        }
+
+        var clip = AudioClip.Create("Sirena", samples.Length, 1, sampleRate, false);
+        clip.SetData(samples, 0);
+
+        siren = gameObject.AddComponent<AudioSource>();
+        siren.clip = clip;
+        siren.loop = true;
+        siren.playOnAwake = false;
+        siren.spatialBlend = 0f;
+        siren.volume = 0.25f;
     }
 
     private void OnEnable()
@@ -51,6 +84,7 @@ public class AlarmButton : MonoBehaviour, IInteractable
 
         isActivated = true;
         simulationManager.StartEmergency();
+        if (siren != null) siren.Play();
         if (countsAsMission && !hasRegisteredMission)
         {
             hasRegisteredMission = true;

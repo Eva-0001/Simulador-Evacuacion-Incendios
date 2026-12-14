@@ -15,6 +15,9 @@ public class FirePropagationManager : MonoBehaviour
 
     [Header("Control de propagacion")]
     [SerializeField] private float checkInterval = 0.5f;
+    [SerializeField] private float secondsBetweenNewFires = 12f;
+
+    private float newFireTimer;
 
     private readonly Dictionary<FireZone, float> burnTimers = new Dictionary<FireZone, float>();
     private Coroutine propagationRoutine;
@@ -53,6 +56,7 @@ public class FirePropagationManager : MonoBehaviour
     {
         StopPropagation();
         burnTimers.Clear();
+        newFireTimer = 0f;
 
         if (initialEmergencyFires != null)
         {
@@ -99,6 +103,27 @@ public class FirePropagationManager : MonoBehaviour
                 continue;
 
             StepPropagation(checkInterval);
+
+            newFireTimer += Mathf.Max(0.1f, checkInterval);
+            if (newFireTimer >= secondsBetweenNewFires)
+            {
+                newFireTimer = 0f;
+                IgniteNextZone();
+            }
+        }
+    }
+
+    // Enciende la siguiente zona apagada, sin importar la distancia.
+    private void IgniteNextZone()
+    {
+        if (fireZones == null) return;
+
+        for (int i = 0; i < fireZones.Length; i++)
+        {
+            FireZone zone = fireZones[i];
+            if (zone == null || zone.IsActive || zone.IsExtinguished) continue;
+            zone.Ignite();
+            return;
         }
     }
 
