@@ -3,11 +3,28 @@
 /[Tt]emp/
 /[Oo]bj/
 /[Bb]uild/
+/[Bb]uilds/
 /[Ll]ogs/
 /[Uu]ser[Ss]ettings/
 /[Mm]emory[Cc]aptures/
 /[Rr]ecordings/
 /.utmp/
+
+# Builds de Windows y binarios ejecutables
+*_Data/
+MonoBleedingEdge/
+D3D12/
+UnityPlayer.dll
+UnityCrashHandler64.exe
+dstorage*.dll
+*.exe
+Simulador de Evacuación e Incendios FICCT*
+
+# Capturas y videos
+Capturas/
+*.mp4
+*.mov
+*.avi
 
 # Unity asset/build artifacts
 /Assets/AssetStoreTools*
