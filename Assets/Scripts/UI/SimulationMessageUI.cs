@@ -107,6 +107,10 @@ public class SimulationMessageUI : MonoBehaviour
             manager.OnEmergencyStarted += HandleEmergencyStarted;
             manager.OnStatsChanged -= HandleStatsChanged;
             manager.OnStatsChanged += HandleStatsChanged;
+            manager.OnRescueStarted -= HandleRescueStarted;
+            manager.OnRescueStarted += HandleRescueStarted;
+            manager.OnRescueCompleted -= HandleRescueCompleted;
+            manager.OnRescueCompleted += HandleRescueCompleted;
             manager.OnSimulationCompleted -= HandleSimulationCompleted;
             manager.OnSimulationCompleted += HandleSimulationCompleted;
             manager.OnSimulationFailed -= HandleSimulationFailed;
@@ -141,6 +145,8 @@ public class SimulationMessageUI : MonoBehaviour
         {
             simulationManager.OnEmergencyStarted -= HandleEmergencyStarted;
             simulationManager.OnStatsChanged -= HandleStatsChanged;
+            simulationManager.OnRescueStarted -= HandleRescueStarted;
+            simulationManager.OnRescueCompleted -= HandleRescueCompleted;
             simulationManager.OnSimulationCompleted -= HandleSimulationCompleted;
             simulationManager.OnSimulationFailed -= HandleSimulationFailed;
             simulationManager.OnSimulationReset -= HandleSimulationReset;
@@ -319,15 +325,30 @@ public class SimulationMessageUI : MonoBehaviour
         ShowMessage("INCENDIO PEQUENO EXTINGUIDO.", 4.0f, MessagePriority.Normal);
     }
 
+    private void HandleRescueStarted(EvacuationNPC npc)
+    {
+        if (simulationManager == null) return;
+
+        int progress = Mathf.Min(
+            simulationManager.SavedPeopleCount + simulationManager.FollowingPeopleCount,
+            simulationManager.TotalPeopleToSave);
+
+        ShowMessage(string.Format("Persona encontrada. Ll\u00E9vala al punto de encuentro ({0}/{1})",
+            progress, simulationManager.TotalPeopleToSave), 4.5f, MessagePriority.High);
+    }
+
+    private void HandleRescueCompleted(EvacuationNPC npc)
+    {
+        if (simulationManager == null) return;
+
+        ShowMessage(string.Format("Persona rescatada ({0}/{1})",
+            simulationManager.SavedPeopleCount, simulationManager.TotalPeopleToSave), 4.0f, MessagePriority.Normal);
+    }
+
     private void HandleStatsChanged()
     {
         if (simulationManager == null) return;
-        if (simulationManager.SavedPeopleCount > lastSavedCount)
-        {
-            lastSavedCount = simulationManager.SavedPeopleCount;
-            ShowMessage(string.Format("\u00A1PERSONA RESCATADA! ({0}/{1})",
-                lastSavedCount, simulationManager.TotalPeopleToSave), 3.0f, MessagePriority.Normal);
-        }
+        lastSavedCount = simulationManager.SavedPeopleCount;
     }
 
     private void HandleSimulationReset()

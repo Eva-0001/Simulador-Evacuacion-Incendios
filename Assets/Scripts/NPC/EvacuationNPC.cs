@@ -175,6 +175,13 @@ public class EvacuationNPC : MonoBehaviour, IInteractable
                 agent.isStopped = false;
             }
             nextUpdateTimer = 0f;
+
+            if (role == NPCRole.Trapped)
+            {
+                var manager = ResolveManager();
+                if (manager != null)
+                    manager.RegisterRescueStarted(this);
+            }
         }
     }
 

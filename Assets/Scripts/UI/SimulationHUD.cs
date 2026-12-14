@@ -101,6 +101,10 @@ public class SimulationHUD : MonoBehaviour
             manager.OnStatsChanged += HandleStatsChanged;
             manager.OnSimulationReset -= HandleSimulationReset;
             manager.OnSimulationReset += HandleSimulationReset;
+            manager.OnRescueStarted -= HandleRescueStarted;
+            manager.OnRescueStarted += HandleRescueStarted;
+            manager.OnRescueCompleted -= HandleRescueCompleted;
+            manager.OnRescueCompleted += HandleRescueCompleted;
         }
 
         var health = ResolvePlayerHealth();
@@ -126,6 +130,8 @@ public class SimulationHUD : MonoBehaviour
             simulationManager.OnStateChanged -= HandleStateChanged;
             simulationManager.OnStatsChanged -= HandleStatsChanged;
             simulationManager.OnSimulationReset -= HandleSimulationReset;
+            simulationManager.OnRescueStarted -= HandleRescueStarted;
+            simulationManager.OnRescueCompleted -= HandleRescueCompleted;
         }
 
         if (playerHealth != null)
@@ -187,6 +193,18 @@ public class SimulationHUD : MonoBehaviour
     }
 
     private void HandleStatsChanged()
+    {
+        UpdateNPCCounts();
+        UpdateTimerAndState();
+    }
+
+    private void HandleRescueStarted(EvacuationNPC npc)
+    {
+        UpdateNPCCounts();
+        UpdateTimerAndState();
+    }
+
+    private void HandleRescueCompleted(EvacuationNPC npc)
     {
         UpdateNPCCounts();
         UpdateTimerAndState();
@@ -340,7 +358,7 @@ public class SimulationHUD : MonoBehaviour
         var root = new GameObject("HUD_Resumen_Operativo", typeof(RectTransform), typeof(Image));
         root.transform.SetParent(canvas.transform, false);
         generatedOperationsRoot = root;
-        var rt = root.GetComponent<RectTransform>(); rt.anchorMin = new Vector2(0f, 1f); rt.anchorMax = new Vector2(0f, 1f); rt.pivot = new Vector2(0f, 1f); rt.anchoredPosition = new Vector2(32f, -196f); rt.sizeDelta = new Vector2(480f, 300f);
+        var rt = root.GetComponent<RectTransform>(); rt.anchorMin = new Vector2(0f, 1f); rt.anchorMax = new Vector2(0f, 1f); rt.pivot = new Vector2(0f, 1f); rt.anchoredPosition = new Vector2(32f, -196f); rt.sizeDelta = new Vector2(480f, 331f);
         var cardImage = root.GetComponent<Image>(); cardImage.sprite = GetWhiteUISprite(); cardImage.color = new Color(0.035f, 0.055f, 0.075f, 0.84f);
         var heading = CreateHUDText(root.transform, "ESTADO DE LA OPERACI\u00D3N", 18, new Vector2(16f, -10f), new Vector2(440f, 28f));
         heading.fontStyle = FontStyles.Bold;
@@ -348,12 +366,19 @@ public class SimulationHUD : MonoBehaviour
         timerText = CreateHUDText(root.transform, "Tiempo de simulaci\u00F3n: --", 24, new Vector2(16f, -43f), new Vector2(440f, 28f));
         stateText = CreateHUDText(root.transform, "Estado: NORMAL", 24, new Vector2(16f, -74f), new Vector2(440f, 28f));
         evacuatedText = CreateHUDText(root.transform, "Evacuados: --", 24, new Vector2(16f, -105f), new Vector2(440f, 28f));
+        evacuatedText.enableAutoSizing = true;
+        evacuatedText.fontSizeMin = 15f;
+        evacuatedText.fontSizeMax = 24f;
         pendingText = CreateHUDText(root.transform, "Pendientes: --", 24, new Vector2(16f, -136f), new Vector2(440f, 28f));
         rescuedText = CreateHUDText(root.transform, "Rescatados: --", 24, new Vector2(16f, -167f), new Vector2(440f, 28f));
-        missionsText = CreateHUDText(root.transform, "Misiones: --", 24, new Vector2(16f, -198f), new Vector2(440f, 28f));
-        fireSummaryText = CreateHUDText(root.transform, "Incendios: 0 peque\u00F1os - 0 grandes", 24, new Vector2(16f, -229f), new Vector2(440f, 28f));
+        followingText = CreateHUDText(root.transform, "Sigui\u00E9ndote: --", 24, new Vector2(16f, -198f), new Vector2(440f, 28f));
+        missionsText = CreateHUDText(root.transform, "Misiones: --", 24, new Vector2(16f, -229f), new Vector2(440f, 28f));
+        missionsText.enableAutoSizing = true;
+        missionsText.fontSizeMin = 15f;
+        missionsText.fontSizeMax = 24f;
+        fireSummaryText = CreateHUDText(root.transform, "Incendios: 0 peque\u00F1os - 0 grandes", 24, new Vector2(16f, -260f), new Vector2(440f, 28f));
         if (trappedText != null) trappedText.gameObject.SetActive(false);
-        extinguisherText = CreateHUDText(root.transform, "Extintor: --", 24, new Vector2(16f, -260f), new Vector2(440f, 28f));
+        extinguisherText = CreateHUDText(root.transform, "Extintor: --", 24, new Vector2(16f, -291f), new Vector2(440f, 28f));
         if (smallFiresText != null) smallFiresText.gameObject.SetActive(false);
         if (largeFiresText != null) largeFiresText.gameObject.SetActive(false);
     }
@@ -551,12 +576,21 @@ public class SimulationHUD : MonoBehaviour
 
         if (missionsText != null)
         {
-            missionsText.text = manager != null
-                ? string.Format("Misiones: {0} / {1} | Rescate: {2} / {3} ({4})",
-                    manager.CompletedMissionsCount, manager.TotalMissions,
-                    manager.SavedPeopleCount, manager.TotalPeopleToSave,
-                    manager.IsRescueMissionCompleted ? "COMPLETADA" : "PENDIENTE")
-                : "Misiones: --";
+            if (manager != null)
+            {
+                string rescueStatus = manager.IsRescueMissionCompleted
+                    ? "COMPLETADO"
+                    : manager.FollowingPeopleCount > 0
+                        ? string.Format("EN CURSO ({0} sigui\u00E9ndote)", manager.FollowingPeopleCount)
+                        : "PENDIENTE";
+
+                missionsText.text = string.Format("Misiones: {0} / {1} | Rescate: {2}",
+                    manager.CompletedMissionsCount, manager.TotalMissions, rescueStatus);
+            }
+            else
+            {
+                missionsText.text = "Misiones: --";
+            }
         }
 
         if (emergencyIndicatorImage != null && manager != null)
@@ -602,12 +636,11 @@ public class SimulationHUD : MonoBehaviour
                     continue;
                 }
 
-                if (npc.Role == NPCRole.Trapped &&
-                    npc.CurrentState != NPCState.Following &&
-                    npc.CurrentState != NPCState.Rescued)
+                if (npc.Role == NPCRole.Trapped && npc.CurrentState != NPCState.Following)
                     trapped++;
 
-                if (npc.CurrentState == NPCState.Following) following++;
+                if (npc.Role == NPCRole.Trapped && npc.CurrentState == NPCState.Following)
+                    following++;
             }
 
             if (totalEvac <= 0)
@@ -619,6 +652,9 @@ public class SimulationHUD : MonoBehaviour
                 pending = Mathf.Max(0, totalEvac - evacuated);
             }
         }
+
+        if (hasManager)
+            following = manager.FollowingPeopleCount;
 
         if (evacuatedText != null)
             evacuatedText.text = totalEvac > 0
@@ -651,12 +687,14 @@ public class SimulationHUD : MonoBehaviour
         {
             string trappedLine = hasNpcList ? "Atrapados: " + trapped : "Atrapados: --";
             if (followingText == null)
-                trappedLine += hasNpcList ? " | Siguiendo: " + following : " | Siguiendo: --";
+                trappedLine += hasNpcList ? " | Sigui\u00E9ndote: " + following : " | Sigui\u00E9ndote: --";
             trappedText.text = trappedLine;
         }
 
         if (followingText != null)
-            followingText.text = hasNpcList ? "Siguiendo: " + following : "Siguiendo: --";
+            followingText.text = (hasNpcList || hasManager)
+                ? "Sigui\u00E9ndote: " + following
+                : "Sigui\u00E9ndote: --";
     }
 
     private void UpdateInteractionPrompt()

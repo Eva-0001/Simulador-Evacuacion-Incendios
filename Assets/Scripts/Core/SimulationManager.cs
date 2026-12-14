@@ -37,9 +37,19 @@ public class SimulationManager : MonoBehaviour
     public int CompletedMissionsCount { get; private set; }
     public int TotalMissions => totalMissions;
 
+    public int FollowingPeopleCount
+    {
+        get
+        {
+            followingTrappedRescues.RemoveWhere(npc => npc == null);
+            return followingTrappedRescues.Count;
+        }
+    }
+
     private bool rescueMissionRegistered;
     private bool alarmMissionRegistered;
     private readonly HashSet<EvacuationNPC> registeredTrappedRescues = new HashSet<EvacuationNPC>();
+    private readonly HashSet<EvacuationNPC> followingTrappedRescues = new HashSet<EvacuationNPC>();
 
     public bool IsRescueMissionCompleted => totalPeopleToSave > 0 && SavedPeopleCount >= totalPeopleToSave;
 
@@ -49,6 +59,8 @@ public class SimulationManager : MonoBehaviour
     public event Action OnSimulationFailed;
     public event Action OnSimulationReset;
     public event Action OnStatsChanged;
+    public event Action<EvacuationNPC> OnRescueStarted;
+    public event Action<EvacuationNPC> OnRescueCompleted;
 
     private void Awake()
     {
@@ -130,6 +142,19 @@ public class SimulationManager : MonoBehaviour
         OnStatsChanged?.Invoke();
     }
 
+    public bool RegisterRescueStarted(EvacuationNPC npc)
+    {
+        if (npc == null || npc.Role != NPCRole.Trapped ||
+            npc.CurrentState != NPCState.Following ||
+            registeredTrappedRescues.Contains(npc) ||
+            !followingTrappedRescues.Add(npc))
+            return false;
+
+        OnRescueStarted?.Invoke(npc);
+        OnStatsChanged?.Invoke();
+        return true;
+    }
+
     public bool RegisterSavedPerson(EvacuationNPC rescuedNPC)
     {
         if (rescuedNPC == null || rescuedNPC.Role != NPCRole.Trapped ||
@@ -138,6 +163,7 @@ public class SimulationManager : MonoBehaviour
             return false;
 
         SavedPeopleCount++;
+        followingTrappedRescues.Remove(rescuedNPC);
 
         if (autoCompleteRescueMission && !rescueMissionRegistered &&
             SavedPeopleCount >= totalPeopleToSave)
@@ -146,6 +172,7 @@ public class SimulationManager : MonoBehaviour
             TryAddMissions(1);
         }
 
+        OnRescueCompleted?.Invoke(rescuedNPC);
         OnStatsChanged?.Invoke();
         return true;
     }
@@ -190,6 +217,7 @@ public class SimulationManager : MonoBehaviour
         rescueMissionRegistered = false;
         alarmMissionRegistered = false;
         registeredTrappedRescues.Clear();
+        followingTrappedRescues.Clear();
     }
 
     private void SetState(SimulationState newState)
